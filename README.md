@@ -152,3 +152,8 @@ hdiutil create -volname "ClassTimer" -srcfolder /tmp/dmg_src \
 ## License
 
 [MIT](LICENSE) © 钟义杰
+
+---
+
+**作者**：钟义杰 — AI 应用落地顾问、培训讲师、敏捷教练。
+主页：[www.yijiezhong.com](https://www.yijiezhong.com)
