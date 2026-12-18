@@ -3,8 +3,8 @@
 
 构成：
   黑色斜向渐变圆角底
-  左侧一道细竖线（半透明白，圆角）
-  白色衬线大写 C（Didot，优雅）
+  右侧一道细竖线（白色，圆角）——像命令行光标，关于面板里会闪烁
+  白色衬线大写 C（Baskerville Bold，优雅）
 
 产出：
   assets/AppIcon.png        1024×1024 主图
@@ -38,14 +38,14 @@ FONT_SIZE = 640
 SMALL_FONT_PATH = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf"
 SMALL_FONT_SIZE = 760
 
-# 左侧细线：位置和宽度按 1024 画布定
-LINE_X = 158
+# 右侧细线（光标）：位置和宽度按 1024 画布定
+LINE_X = 1024 - 158 - 26   # 840，与原来左侧位置镜像
 LINE_TOP = 268
 LINE_BOTTOM = 756
 LINE_WIDTH = 26
-LINE_ALPHA = 78         # 约 30% 白
+LINE_ALPHA = 230        # 亮白：像命令行光标
 
-LETTER_SHIFT_X = 34     # C 视觉居中偏右，给左侧细线留呼吸
+LETTER_SHIFT_X = -34    # C 视觉居中偏左，给右侧细线留呼吸
 
 
 def build_background() -> Image.Image:
@@ -110,9 +110,11 @@ def make_iconset(master: Image.Image, small_master: Image.Image) -> str:
 def main() -> None:
     os.makedirs(ASSETS, exist_ok=True)
 
-    master = build_background()
+    base = build_background()
+    base = draw_letter(base, "C")
+
+    master = base.copy()
     master = draw_side_line(master)
-    master = draw_letter(master, "C")
 
     # 小尺寸专用：更粗、更大的 C，不加细线
     small_master = draw_letter(
@@ -123,6 +125,11 @@ def main() -> None:
     png_path = os.path.join(ASSETS, "AppIcon.png")
     master.save(png_path)
     print(f"主图：{png_path}")
+
+    # 关于面板里光标闪烁用的底图：同一个 C，不画竖线（竖线由 SwiftUI 叠加闪烁）
+    base_path = os.path.join(ASSETS, "AppIconBase.png")
+    base.save(base_path)
+    print(f"底图：{base_path}")
 
     iconset = make_iconset(master, small_master)
     icns_path = os.path.join(ASSETS, "AppIcon.icns")

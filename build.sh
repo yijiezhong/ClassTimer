@@ -27,7 +27,7 @@ BUNDLE_ID="com.zhongyijie.class-timer"
 # 每次构建都要重新授权；固定证书后权限记录可以长期复用。
 CODESIGN_IDENTITY="${CODESIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null \
   | sed -n 's/.*"\(Apple Development[^"]*\)".*/\1/p' | head -1)}"
-BUILD_DIR="$ROOT/build"
+BUILD_DIR="$ROOT/.build"
 APP_PATH="$BUILD_DIR/$APP_DISPLAY_NAME.app"
 
 BUMP=0
@@ -113,6 +113,10 @@ if [ -f "$ICON_SRC" ]; then
   cp "$ICON_SRC" "$APP_PATH/Contents/Resources/AppIcon.icns"
 else
   echo "警告：assets/AppIcon.icns 与 iconset 都缺失，产物将没有图标" >&2
+fi
+# 关于面板里闪烁光标用的底图（与 AppIcon 同一设计，只是不画竖线）
+if [ -f "$ROOT/assets/AppIconBase.png" ]; then
+  cp "$ROOT/assets/AppIconBase.png" "$APP_PATH/Contents/Resources/AppIconBase.png"
 fi
 
 cat > "$APP_PATH/Contents/Info.plist" <<PLIST

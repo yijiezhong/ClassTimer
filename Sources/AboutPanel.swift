@@ -17,10 +17,7 @@ struct AboutPanel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .interpolation(.high)
-                .frame(width: 88, height: 88)
+            BlinkingAppIcon(size: 88)
                 .padding(.top, 4)
 
             Text("Class Timer")
@@ -46,5 +43,63 @@ struct AboutPanel: View {
                 .padding(.bottom, 8)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+
+/// 关于面板里的图标：底图 + 右侧竖线。竖线每 0.5 秒亮灭一次，
+/// 像命令行（终端）里等待输入时的光标。
+/// 底图由 `scripts/make_icon.py` 生成（AppIconBase.png，不含竖线），
+/// `build.sh` 把它拷进 app 包；缺失时退回静态应用图标。
+private struct BlinkingAppIcon: View {
+
+    var size: CGFloat = 88
+
+    private static let baseImage: NSImage? = {
+        guard let url = Bundle.main.url(forResource: "AppIconBase", withExtension: "png"),
+              let image = NSImage(contentsOf: url) else { return nil }
+        return image
+    }()
+
+    // 与 make_icon.py 的 1024 画布坐标一致
+    private static let canvas: CGFloat = 1024
+    private static let lineX: CGFloat = 840
+    private static let lineTop: CGFloat = 268
+    private static let lineWidth: CGFloat = 26
+    private static let lineBottom: CGFloat = 756
+
+    private static let blinkStart = Date(timeIntervalSinceReferenceDate: 0)
+
+    var body: some View {
+        if let base = Self.baseImage {
+            let scale = size / Self.canvas
+            TimelineView(.periodic(from: Self.blinkStart, by: 0.5)) { context in
+                // 硬切换（不是淡入淡出）：命令行光标就是亮/灭两态
+                let on = Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0
+                ZStack(alignment: .topLeading) {
+                    Image(nsImage: base)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: size, height: size)
+                    if on {
+                        RoundedRectangle(cornerRadius: Self.lineWidth * scale / 2, style: .continuous)
+                            .fill(Color.white.opacity(230.0 / 255.0))
+                            .frame(
+                                width: Self.lineWidth * scale,
+                                height: (Self.lineBottom - Self.lineTop) * scale
+                            )
+                            .offset(x: Self.lineX * scale, y: Self.lineTop * scale)
+                    }
+                }
+                .frame(width: size, height: size)
+            }
+            .frame(width: size, height: size)
+        } else {
+            // 没有底图资源（只跑二进制）时退回静态图标
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: size, height: size)
+        }
     }
 }

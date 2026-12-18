@@ -64,6 +64,10 @@
 
 ![到点](assets/screenshot-finished.png)
 
+关于面板（图标右侧的细竖线会像命令行光标一样闪烁）：
+
+![关于面板](assets/screenshot-about.png)
+
 ## 从源码构建
 
 ```bash
@@ -81,7 +85,7 @@ cd ClassTimer
 ## 自动化验证用的启动参数
 
 ```bash
-./build/ClassTimer.app/Contents/MacOS/ClassTimer \
+./.build/ClassTimer.app/Contents/MacOS/ClassTimer \
   --seconds 30 \        # 设定时长（秒）
   --autostart \         # 启动即开始计时
   --open-settings \     # 启动即展开时长设置
@@ -106,17 +110,18 @@ ClassTimer/
 │   ├── AppearanceSampler.swift 背景亮度采样（ScreenCaptureKit）
 │   ├── HotKey.swift            全局热键（Carbon）
 │   └── ProjectionView.swift    第二块屏的只读大数字板
-├── Resources/                  提示音 wav（不入 git，见「已知边界」）
+├── Resources/                  提示音 wav（入库）
 ├── scripts/
 │   ├── make_sounds.sh          从原版动画片段重新生成经典提示音
 │   ├── make_soft_sounds.sh     纯合成「轻柔」提示音（ffmpeg lavfi，不依赖外部素材）
-│   └── make_icon.py            生成 App 图标（黑色渐变底 + 细线 + 衬线 C）
+│   └── make_icon.py            生成 App 图标（黑色渐变底 + 右侧光标细线 + 衬线 C）
 ├── assets/
 │   ├── AppIcon.iconset/        各尺寸图标（入 git）
+│   ├── AppIconBase.png         关于面板闪烁用的底图（不含竖线）
 │   ├── AppIcon.icns            构建时拷进 .app；.gitignore 白名单未收 *.icns，
 │   │                           需 `git add -f`；缺失时 build.sh 用 iconset 重建
-│   └── screenshot-*.png        界面截图（紧凑深/浅、设置、分段、到点、投影）
-└── dist/                       打包产物（dmg）
+│   └── screenshot-*.png        界面截图（紧凑深/浅、设置、分段、到点、关于、投影）
+└── .dist/                      打包产物（dmg；隐藏目录，Spotlight 不索引）
 ```
 
 ## 打包分发
@@ -126,20 +131,19 @@ cd ClassTimer
 ./build.sh                    # 构建并安装到 ~/Applications（默认就安装）
 
 # 打一个可以拖拽安装的 dmg
-mkdir -p /tmp/dmg_src && cp -R "build/ClassTimer.app" /tmp/dmg_src/
+mkdir -p /tmp/dmg_src && cp -R ".build/ClassTimer.app" /tmp/dmg_src/
 ln -s /Applications /tmp/dmg_src/Applications
 hdiutil create -volname "ClassTimer" -srcfolder /tmp/dmg_src \
-  -ov -format UDZO "dist/ClassTimer-$(cat VERSION).dmg"
+  -ov -format UDZO ".dist/ClassTimer-$(cat VERSION).dmg"
 ```
 
-图标由 `scripts/make_icon.py` 生成，版式参照 Markable：黑色斜向渐变圆角方块 + 左侧半透明细竖线 + 白色衬线体 C（Bodoni 72 Bold），追求优雅感而不是科技感。
+图标由 `scripts/make_icon.py` 生成：黑色斜向渐变圆角方块 + 右侧亮白细竖线 + 白色衬线体 C（Baskerville Bold）。竖线像命令行光标一样；「关于」面板里的图标每 0.5 秒亮灭闪烁，静态 AppIcon 保持亮着。
 
 「关于」窗口（菜单栏 → 关于 Class Timer）显示图标、英文名、`版本 x.y.z (构建号)`、口号与版权，版式与 Markable 一致。
 
 ## 已知边界
 
 - 只支持 macOS 14 及以上（当前实现在 macOS 27 上验证）。
-- 多显示器环境下默认放在带菜单栏的主屏；如果拖到别的屏，放映发生在另一块屏时，需要把计时器再拖到放映屏上。
 - **提示音做过温和化处理**（木鱼低通 3kHz、铃 4kHz、台词 5.5kHz，高频搁架再压 2–4dB），避免投影音响上发尖刺耳。结构为「最后 10 秒每秒一声木鱼 → 最后一秒起佛铃 → 铃尾音结束后台词」，结束音效 4.45 秒。
 - 生成流程见 `scripts/make_sounds.sh`（ffmpeg 一行行记录，可重现）：`./scripts/make_sounds.sh /tmp/ikkyu_ep.wav /tmp/ikkyu.wav`。
 - 音量跟随系统输出音量；设置里的两个开关可以分别关掉滴答和结束提示音。
