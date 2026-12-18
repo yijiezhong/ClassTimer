@@ -114,10 +114,11 @@ ClassTimer/
 ├── scripts/
 │   ├── make_sounds.sh          从原版动画片段重新生成经典提示音
 │   ├── make_soft_sounds.sh     纯合成「轻柔」提示音（ffmpeg lavfi，不依赖外部素材）
-│   └── make_icon.py            生成 App 图标（黑色渐变底 + 右侧光标细线 + 衬线 C）
+│   └── make_icon.py            生成 App 图标（按《App 图标绘制规则》：晴空蓝渐变 + 粗体 C + 右侧同粗竖线）
 ├── assets/
 │   ├── AppIcon.iconset/        各尺寸图标（入 git）
-│   ├── AppIconBase.png         关于面板闪烁用的底图（不含竖线）
+│   ├── AppIcon1024.png         带竖线主图（1024×1024）
+│   ├── AppIconNoBar.png        关于面板闪烁用的底图（不含竖线）
 │   ├── AppIcon.icns            构建时拷进 .app；.gitignore 白名单未收 *.icns，
 │   │                           需 `git add -f`；缺失时 build.sh 用 iconset 重建
 │   └── screenshot-*.png        界面截图（紧凑深/浅、设置、分段、到点、关于、投影）
@@ -137,7 +138,20 @@ hdiutil create -volname "ClassTimer" -srcfolder /tmp/dmg_src \
   -ov -format UDZO ".dist/ClassTimer-$(cat VERSION).dmg"
 ```
 
-图标由 `scripts/make_icon.py` 生成：黑色斜向渐变圆角方块 + 右侧亮白细竖线 + 白色衬线体 C（Baskerville Bold）。竖线像命令行光标一样；「关于」面板里的图标每 0.5 秒亮灭闪烁，静态 AppIcon 保持亮着。
+## 图标做法
+
+遵循《App 图标绘制规则》（2026-12-18），每个 App 用自己的一套明亮鲜艳配色、自己的字母与字体。ClassTimer 的取法：
+
+- **配色**：明亮鲜艳的「晴空蓝」垂直渐变（顶部 sRGB `#57DBFF` → 底部 `#0F70F0`），
+  呼应计时界面的蓝色进度条；配横向暗化 5%、左上径向高光 0.26、底部内阴影 0.18、3px 白色内描边。
+- **字母**：单个字母 **C**，字体选 **SF Pro Rounded Heavy**（圆润粗体，呼应计时器的大号圆体数字），白色，
+  带 blur 24 / offset (10, −16) / 黑 50% 的阴影；白色 bbox 高度约 299px。
+- **竖线**：放在字母右侧，宽度 = 字母的实际笔画粗细（76px），高 510、圆角胶囊、半透明白 α0.50。
+- **居中**：字母 bbox（265×299）+ 间隙 40 + 竖线（76×510）作为整体，中心精确落在画布 (512, 512)。
+- **文件**：`assets/AppIcon1024.png`（带竖线主图）、`assets/AppIconNoBar.png`（无竖线底图）、
+  `assets/AppIcon.icns`（由主图缩放成 iconset 再打包），全部由 `scripts/make_icon.py` 重新生成。
+- **闪烁**：「关于」面板用 `AppIconNoBar.png` 作底图，在竖线位置叠一个 SwiftUI 圆角矩形，
+  每 0.5 秒硬切亮（α0.5）/灭，像命令行光标；静态 AppIcon 保持竖线常亮。
 
 「关于」窗口（菜单栏 → 关于 Class Timer）显示图标、英文名、`版本 x.y.z (构建号)`、口号与版权，版式与 Markable 一致。
 

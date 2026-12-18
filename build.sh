@@ -115,8 +115,8 @@ else
   echo "警告：assets/AppIcon.icns 与 iconset 都缺失，产物将没有图标" >&2
 fi
 # 关于面板里闪烁光标用的底图（与 AppIcon 同一设计，只是不画竖线）
-if [ -f "$ROOT/assets/AppIconBase.png" ]; then
-  cp "$ROOT/assets/AppIconBase.png" "$APP_PATH/Contents/Resources/AppIconBase.png"
+if [ -f "$ROOT/assets/AppIconNoBar.png" ]; then
+  cp "$ROOT/assets/AppIconNoBar.png" "$APP_PATH/Contents/Resources/AppIconNoBar.png"
 fi
 
 cat > "$APP_PATH/Contents/Info.plist" <<PLIST

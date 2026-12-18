@@ -49,24 +49,25 @@ struct AboutPanel: View {
 
 /// 关于面板里的图标：底图 + 右侧竖线。竖线每 0.5 秒亮灭一次，
 /// 像命令行（终端）里等待输入时的光标。
-/// 底图由 `scripts/make_icon.py` 生成（AppIconBase.png，不含竖线），
+/// 底图由 `scripts/make_icon.py` 生成（AppIconNoBar.png，不含竖线），
 /// `build.sh` 把它拷进 app 包；缺失时退回静态应用图标。
 private struct BlinkingAppIcon: View {
 
     var size: CGFloat = 88
 
     private static let baseImage: NSImage? = {
-        guard let url = Bundle.main.url(forResource: "AppIconBase", withExtension: "png"),
+        guard let url = Bundle.main.url(forResource: "AppIconNoBar", withExtension: "png"),
               let image = NSImage(contentsOf: url) else { return nil }
         return image
     }()
 
-    // 与 make_icon.py 的 1024 画布坐标一致
+    // 与 make_icon.py 的 1024 画布坐标一致：
+    // 竖线宽度 = 字母 C 的笔画粗细（76px），位于字母右侧，字母 + 竖线整体居中
     private static let canvas: CGFloat = 1024
-    private static let lineX: CGFloat = 840
-    private static let lineTop: CGFloat = 268
-    private static let lineWidth: CGFloat = 26
-    private static let lineBottom: CGFloat = 756
+    private static let lineX: CGFloat = 626.5
+    private static let lineTop: CGFloat = 257
+    private static let lineWidth: CGFloat = 76
+    private static let lineBottom: CGFloat = 767
 
     private static let blinkStart = Date(timeIntervalSinceReferenceDate: 0)
 
@@ -83,7 +84,7 @@ private struct BlinkingAppIcon: View {
                         .frame(width: size, height: size)
                     if on {
                         RoundedRectangle(cornerRadius: Self.lineWidth * scale / 2, style: .continuous)
-                            .fill(Color.white.opacity(230.0 / 255.0))
+                            .fill(Color.white.opacity(0.50))
                             .frame(
                                 width: Self.lineWidth * scale,
                                 height: (Self.lineBottom - Self.lineTop) * scale
